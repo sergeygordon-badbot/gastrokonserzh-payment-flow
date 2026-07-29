@@ -1,11 +1,11 @@
-const STORAGE_KEY = 'gastrokonserzh-payment-flow-v2';
+const STORAGE_KEY = 'gastrokonserzh-payment-flow-v4';
 const state = { data: null, original: null, editMode: false, selectedId: null, zoom: 1 };
 const $ = (selector) => document.querySelector(selector);
 const actor = (id) => state.data.participants.find((item) => item.id === id);
 const typeInfo = (type) => state.data.legend.find((item) => item.type === type);
 
 async function loadData() {
-  const response = await fetch('data.json?v=2');
+  const response = await fetch('data.json?v=4');
   if (!response.ok) throw new Error('Не удалось загрузить data.json');
   const original = await response.json();
   state.original = structuredClone(original);
@@ -28,12 +28,14 @@ function render() {
   document.title = `${state.data.meta.title} — Гастроконсьерж`;
   $('#pageTitle').textContent = state.data.meta.title;
   $('#titleInput').value = state.data.meta.title;
-  $('#commissionInput').value = state.data.meta.commission;
+  $('#commissionInput').value = state.data.meta.commission ?? '';
+  $('#supplierShareInput').value = state.data.meta.supplierShare ?? '';
   $('#participantGrid').innerHTML = state.data.participants.map((p) => `<article class="participant" style="--actor-color:${p.color}"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description)}</p></article>`).join('');
   $('#legend').innerHTML = state.data.legend.map((item) => `<span class="legend-item"><span class="legend-swatch" style="--legend-color:${item.color}"></span>${escapeHtml(item.label)}</span>`).join('');
   $('#flow').innerHTML = state.data.stages.map((stage, index) => {
     const owner = actor(stage.actor); const type = typeInfo(stage.type);
-    const card = `<button class="flow-card" data-id="${stage.id}" data-editable="${state.editMode}" style="--actor-color:${owner.color};--type-color:${type.color}" aria-label="Этап ${index + 1}: ${escapeHtml(stage.title)}"><span class="stage-number">${index + 1}</span><h3>${escapeHtml(stage.title)}</h3><p>${escapeHtml(stage.text)}</p>${stage.id === 'split' ? `<p class="note"><strong>Комиссия платформы: ${state.data.meta.commission}%</strong></p>` : ''}${stage.note ? `<p class="note">${escapeHtml(stage.note)}</p>` : ''}<span class="type-badge">${escapeHtml(type.label)}</span></button>`;
+    const shareLabel = stage.id === 'split' ? `<p class="note"><strong>Площадка: ${state.data.meta.commission ?? 'не задано'}${state.data.meta.commission == null ? '' : '%'} · Paradis Exotic: остаток по согласованной формуле · Глобус: ${state.data.meta.supplierShare ?? 'не задано'}${state.data.meta.supplierShare == null ? '' : '%'} (только если есть его товары)</strong></p>` : '';
+    const card = `<button class="flow-card" data-id="${stage.id}" data-editable="${state.editMode}" style="--actor-color:${owner.color};--type-color:${type.color}" aria-label="Этап ${index + 1}: ${escapeHtml(stage.title)}"><span class="stage-number">${index + 1}</span><h3>${escapeHtml(stage.title)}</h3><p>${escapeHtml(stage.text)}</p>${shareLabel}${stage.note ? `<p class="note">${escapeHtml(stage.note)}</p>` : ''}<span class="type-badge">${escapeHtml(type.label)}</span></button>`;
     const arrow = index < state.data.stages.length - 1 ? `<span class="arrow" aria-hidden="true" style="--type-color:${type.color}"><svg viewBox="0 0 48 24"><path d="M2 12h39m-7-7 7 7-7 7"/></svg></span>` : '';
     return `<div class="stage-wrap">${card}${arrow}</div>`;
   }).join('');
@@ -67,7 +69,8 @@ $('#editToggle').addEventListener('click', () => { state.editMode=!state.editMod
 $('#closePanel').addEventListener('click',closePanel); $('#scrim').addEventListener('click',closePanel);
 document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&!$('#editPanel').hidden)closePanel();});
 $('#titleInput').addEventListener('input',(event)=>{state.data.meta.title=event.target.value.trim()||state.original.meta.title;save();});
-$('#commissionInput').addEventListener('input',(event)=>{state.data.meta.commission=Math.min(100,Math.max(0,Number(event.target.value)||0));save();});
+$('#commissionInput').addEventListener('input',(event)=>{state.data.meta.commission=event.target.value===''?null:Math.min(100,Math.max(0,Number(event.target.value)||0));save();});
+$('#supplierShareInput').addEventListener('input',(event)=>{state.data.meta.supplierShare=event.target.value===''?null:Math.min(100,Math.max(0,Number(event.target.value)||0));save();});
 ['#nodeTitleInput','#nodeTextInput','#nodeNoteInput'].forEach((id)=>$(id).addEventListener('input',updateSelected));
 $('#moveUp').addEventListener('click',()=>moveSelected(-1)); $('#moveDown').addEventListener('click',()=>moveSelected(1));
 $('#toggleAlternatives').addEventListener('click',()=>{state.data.meta.alternativesVisible=!state.data.meta.alternativesVisible;save();});
