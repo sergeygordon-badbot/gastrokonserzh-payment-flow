@@ -1,11 +1,11 @@
-const STORAGE_KEY = 'gastrokonserzh-payment-flow-v1';
+const STORAGE_KEY = 'gastrokonserzh-payment-flow-v2';
 const state = { data: null, original: null, editMode: false, selectedId: null, zoom: 1 };
 const $ = (selector) => document.querySelector(selector);
 const actor = (id) => state.data.participants.find((item) => item.id === id);
 const typeInfo = (type) => state.data.legend.find((item) => item.type === type);
 
 async function loadData() {
-  const response = await fetch('data.json');
+  const response = await fetch('data.json?v=2');
   if (!response.ok) throw new Error('Не удалось загрузить data.json');
   const original = await response.json();
   state.original = structuredClone(original);
