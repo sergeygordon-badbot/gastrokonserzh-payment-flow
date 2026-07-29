@@ -1,11 +1,11 @@
-const STORAGE_KEY = 'gastrokonserzh-payment-flow-v4';
+const STORAGE_KEY = 'gastrokonserzh-payment-flow-v5';
 const state = { data: null, original: null, editMode: false, selectedId: null, zoom: 1 };
 const $ = (selector) => document.querySelector(selector);
 const actor = (id) => state.data.participants.find((item) => item.id === id);
 const typeInfo = (type) => state.data.legend.find((item) => item.type === type);
 
 async function loadData() {
-  const response = await fetch('data.json?v=4');
+  const response = await fetch('data.json?v=5');
   if (!response.ok) throw new Error('Не удалось загрузить data.json');
   const original = await response.json();
   state.original = structuredClone(original);
@@ -43,6 +43,7 @@ function render() {
   document.querySelector('#alternativesSection .section-copy').hidden = !state.data.meta.alternativesVisible;
   $('#alternatives').innerHTML = state.data.alternatives.map((item,index) => `<article class="alternative" data-number="${index+1}"><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.text)}</p><span class="unconfirmed">Требуется ответ Т‑Банка</span></article>`).join('');
   $('#questions').innerHTML = state.data.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join('');
+  $('#sources').innerHTML = (state.data.sources || []).map((item) => `<a class="participant" style="--actor-color:#5c6f91;color:inherit;text-decoration:none" href="${item.url}" target="_blank" rel="noreferrer"><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.note)}</p></a>`).join('');
   $('#toggleAlternatives').textContent = state.data.meta.alternativesVisible ? 'Скрыть варианты' : 'Показать варианты';
   $('#toggleAlternatives').setAttribute('aria-expanded', state.data.meta.alternativesVisible);
   $('#diagramCanvas').style.setProperty('--zoom', state.zoom);
