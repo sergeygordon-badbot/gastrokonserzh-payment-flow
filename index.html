@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Редактируемая схема платёжного процесса интернет-магазина «Гастроконсьерж»">
+  <title>Платёжный процесс — Гастроконсьерж</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">Г</span><div><strong>Гастроконсьерж</strong><small>Рабочая схема платёжного процесса</small></div></div>
+    <div class="toolbar" aria-label="Инструменты схемы">
+      <button id="zoomOut" class="icon-button" aria-label="Уменьшить масштаб">−</button>
+      <output id="zoomValue" aria-live="polite">100%</output>
+      <button id="zoomIn" class="icon-button" aria-label="Увеличить масштаб">+</button>
+      <button id="fitView" class="button secondary">По ширине</button>
+      <button id="editToggle" class="button primary" aria-pressed="false">Режим редактирования</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="pageTitle">
+      <p class="eyebrow">Интернет-эквайринг · холд · разделение платежа</p>
+      <h1 id="pageTitle">От корзины до расчётов с участниками</h1>
+      <p>Подтверждённая бизнес-логика отделена от вопросов, по которым требуется официальный ответ Т‑Банка. Нажмите на этап в режиме редактирования, чтобы изменить текст.</p>
+      <div id="status" class="status" role="status" aria-live="polite">Загружаем схему…</div>
+    </section>
+
+    <section class="participants" aria-labelledby="participantsTitle">
+      <div class="section-heading"><div><p class="eyebrow">Роли</p><h2 id="participantsTitle">Кто участвует в процессе</h2></div></div>
+      <div id="participantGrid" class="participant-grid"></div>
+    </section>
+
+    <section class="diagram-section" aria-labelledby="flowTitle">
+      <div class="section-heading">
+        <div><p class="eyebrow">Основной сценарий</p><h2 id="flowTitle">Движение заказа, денег и документов</h2></div>
+        <div id="legend" class="legend" aria-label="Обозначения"></div>
+      </div>
+      <div class="diagram-viewport" id="diagramViewport">
+        <div class="diagram-canvas" id="diagramCanvas"><div id="flow" class="flow"></div></div>
+      </div>
+    </section>
+
+    <section id="alternativesSection" class="alternatives-section" aria-labelledby="alternativesTitle">
+      <div class="section-heading"><div><p class="eyebrow">Отдельная ветка</p><h2 id="alternativesTitle">Весовой товар: как определить сумму холда?</h2></div><button id="toggleAlternatives" class="button secondary" aria-expanded="true">Скрыть варианты</button></div>
+      <p class="section-copy">Единый резерв 15% не считается подтверждённым правилом. Возможный способ должен согласовать Т‑Банк.</p>
+      <div id="alternatives" class="alternative-grid"></div>
+    </section>
+
+    <section class="questions-section" aria-labelledby="questionsTitle">
+      <div class="question-callout"><span aria-hidden="true">?</span><div><p class="eyebrow">Требуется подтверждение банка</p><h2 id="questionsTitle">Вопросы Т‑Банку</h2><p>Ответы на эти вопросы определят окончательную платёжную и фискальную механику.</p></div></div>
+      <ol id="questions" class="questions"></ol>
+    </section>
+  </main>
+
+  <aside id="editPanel" class="edit-panel" aria-labelledby="editTitle" hidden>
+    <div class="panel-head"><div><p class="eyebrow">Редактирование</p><h2 id="editTitle">Параметры схемы</h2></div><button id="closePanel" class="icon-button" aria-label="Закрыть">×</button></div>
+    <label>Заголовок страницы<input id="titleInput" type="text"></label>
+    <label>Комиссия платформы, %<input id="commissionInput" type="number" min="0" max="100" step="0.1"></label>
+    <div id="nodeEditor" class="node-editor" hidden>
+      <hr><h3>Выбранный блок</h3>
+      <label>Заголовок<input id="nodeTitleInput" type="text"></label>
+      <label>Текст<textarea id="nodeTextInput" rows="5"></textarea></label>
+      <label>Примечание<textarea id="nodeNoteInput" rows="3"></textarea></label>
+      <div class="row-actions"><button id="moveUp" class="button secondary">Выше</button><button id="moveDown" class="button secondary">Ниже</button></div>
+    </div>
+    <hr><div class="panel-actions"><button id="exportJson" class="button secondary">Экспорт JSON</button><label class="button secondary file-button">Импорт JSON<input id="importJson" type="file" accept="application/json"></label><button id="printPage" class="button secondary">Печать / PDF</button><button id="resetData" class="button danger">Сбросить к исходной версии</button></div>
+    <p class="save-note">Изменения автоматически сохраняются только в этом браузере.</p>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
